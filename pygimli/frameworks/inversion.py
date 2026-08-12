@@ -126,6 +126,13 @@ class InversionBase:
             self._jacobianOutdated = True
             self._response = None  # not known
 
+    def modelVector(self):
+        """Return model vector as used in inversion (with trans)."""
+        return self.modelTrans(self.model)
+
+    def dataVector(self):
+        """Return data vector as used in inversion (with trans)."""
+        return self.dataTrans(self.dataVals)
     @property  # not sure if we need it
     def response(self):
         """Return last forward response."""
@@ -190,7 +197,7 @@ class InversionBase:
 
     def echoStatus(self):
         """Echo inversion status (model, response, rms, chi^2, phi)."""
-        # implementation?
+        pass  # implementation?
 
     def setPostStep(self, p: callable):
         """Set a function to be called after each iteration.
@@ -245,8 +252,7 @@ class InversionBase:
         if model is None:
             model = self.model
 
-        modelVector = self.modelTrans(model)
-        pureRoughness = self.fop.constraints().mult(modelVector)
+        pureRoughness = self.fop.constraints().mult(self.modelVector())
         if weighted:
             return self.cWeight * pureRoughness
         else:
@@ -1704,9 +1710,10 @@ class ClassicInversion:
         if self.axs is None:
             axs = None
             if style == "all" or style is True:
-                fig, axs = pg.plt.subplots(1, 2)
+                _, axs = pg.plt.subplots(1, 2)
             else:
-                fig, axs = pg.plt.subplots(1, 1)
+                _, axs = pg.plt.subplots(1, 1)
+
             self.axs = axs
         ax = self.axs
 
