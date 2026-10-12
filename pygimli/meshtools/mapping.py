@@ -850,19 +850,22 @@ def extract2dSlice(mesh, origin=None, normal=None, angle=0, dip=0, **kwargs):
     mesh : pg.Mesh
         Input mesh
     origin : [float, float, float]
-        origin to be shifted [x, y, z]
+        origin to be shifted [x, y, z], + normal|angle|endpoint
     normal : [float, float, float] | str
         normal vector for extracting plane, or
         "x", "y", "z" equal to "yz", "xz", "xy", OR
     angle : float [0]
-        azimuth of plane in the xy plane (0=x, 90=y)
+        azimuth of plane in the xy plane (0=x, 90=y) OR
+    endpoint : [float, float, float]
+        any other point on the same line defining the angle
     dip : float [0]
         angle to be tilted into the x'z plane (0=vertical)
 
     Optional keywords
     -----------------
     x,y,z : float [None]
-        axis-parallel flices, determines normal and origin
+        axis-parallel slices, determines normal and origin
+        (x=x sets origin=[x,0,0] and normal="x" etc.)
 
     Returns
     -------
@@ -871,6 +874,20 @@ def extract2dSlice(mesh, origin=None, normal=None, angle=0, dip=0, **kwargs):
         Horizontal slices keep their (x, y) coordinates, all other slices are
         given as distance along the slice and height above it, which is z for
         a vertical plane.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pygimli.meshtools as mt
+    >>> grid = mt.createGrid(5, 4, 3)
+    >>> grid["val"] = np.arange(grid.cellCount())
+    >>> a, c = mt.extract2dSlice(grid, z=0.5).show("val")
+    >>> a, c = mt.extract2dSlice(
+    ...     grid, origin=[0, 0, 0], endpoint=[4, 3, 2]
+    ... ).show("val")
+    >>> a, c = mt.extract2dSlice(
+    ...     grid, origin=[0.8, 1, 0], angle=45, dip=10
+    ... ).show("val")
     """
     from pygimli.viewer.pv import pgMesh2pvMesh
 
