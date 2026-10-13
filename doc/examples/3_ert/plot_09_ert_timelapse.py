@@ -154,7 +154,7 @@ print(tl.chi2s)
 # `pg.show(tl.pd, tl.models[i])`.
 #
 
-tl.showAllModels()
+ax = tl.showAllModels()
 for a in ax.flat:
     pg.viewer.mpl.drawPLC(a, geom, regions=False, fitView=False)
 
