@@ -493,7 +493,7 @@ def drawSelectedMeshBoundaries(
 
     if color is None:
         viewdata = [b.marker() for b in boundaries]
-        pg.viewer.mpl.setMappableValues(
+        pg.viewer.mpl.setMappableData(
             lineCollection, viewdata, logScale=False
         )
     else:
@@ -742,6 +742,8 @@ def drawMeshBoundaries(
     if fitView is True:
         ax.autoscale(enable=True, axis="both", tight=True)
 
+    xl = ax.get_xlim()
+    yl = ax.get_ylim()
     mesh.createNeighborInfos()
 
     lwd = lambda l, d: l if l is not None else d
@@ -783,6 +785,9 @@ def drawMeshBoundaries(
         ax, b4, color=col or (0.0, 0.0, 0.0, 1.0), linewidth=lwd(lw, 1.5)
     )
     updateAxes_(ax)
+    if not fitView:
+        ax.set_xlim(xl)
+        ax.set_ylim(yl)
 
 
 def drawPLC(ax, mesh, fitView=True, **kwargs):
@@ -850,6 +855,8 @@ def drawPLC(ax, mesh, fitView=True, **kwargs):
     orientation = kwargs.pop("orientation", "horizontal")
 
     cbar = None
+    xl = ax.get_xlim()
+    yl = ax.get_ylim()
     if fillRegions is True and mesh.boundaryCount() > 2:
         tmpMesh = pg.meshtools.createMesh(mesh, quality=20, area=0)
         if tmpMesh.cellCount() == 0:
@@ -938,6 +945,9 @@ def drawPLC(ax, mesh, fitView=True, **kwargs):
     if fitView is True:
         ax.autoscale(enable=True, axis="both", tight=True)
         ax.set_aspect("equal")
+    else:
+        ax.set_xlim(xl)
+        ax.set_ylim(yl)
 
     updateAxes_(ax)
     # if cbar is None:
