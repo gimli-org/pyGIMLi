@@ -1531,7 +1531,7 @@ def createParaMeshPLC3D(
     return pdPLC
 
 
-def readPLC(filename: str, comment: str = "#"):
+def readPLC(filename: str, comment: str = "#", correctIdx: int = 0):
     r"""Read in a piece-wise linear complex object (PLC) from .poly file.
 
     Read 2D :term:`Triangle` or 3D :term:`Tetgen` PLC files.
@@ -1544,6 +1544,10 @@ def readPLC(filename: str, comment: str = "#"):
     comment: string
         String containing all characters that define a comment line.
         Identified lines will be ignored during import.
+
+    correctIdx: int [0]
+        Value subtracted from the node indices given in the file, e.g. use 1
+        for files with one-based numbering.
 
     Returns
     -------
@@ -1643,7 +1647,7 @@ def readPLC(filename: str, comment: str = "#"):
             for i in range(nSegments):
                 row = content[2 + nVertices + i + segment_offset].split()
                 numIds = int(row[0])
-                ids = [int(_id) for _id in row[1 : 1 + numIds]]
+                ids = [int(_id) - correctIdx for _id in row[1 : 1 + numIds]]
                 marker = 0
                 if haveBoundaryMarker:
                     marker = int(row[-1])
@@ -1686,7 +1690,7 @@ def readPLC(filename: str, comment: str = "#"):
                         2 + nVertices + i + segment_offset + 1
                     ].split()
                     # nNodes = int(boundRow[0])
-                    nodeIdx = [int(_b) for _b in boundRow[1:]]
+                    nodeIdx = [int(_b) - correctIdx for _b in boundRow[1:]]
 
                     if k == 0:
                         face = poly.createPolygonFace(
