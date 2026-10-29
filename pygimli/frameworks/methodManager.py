@@ -928,6 +928,9 @@ class MeshMethodManager(MethodManager):
                 di = {kw: kwargs.pop(kw)}
                 self.fop.setRegionProperties("*", **di)
 
+        if "C" in kwargs:
+            self.setRegularization(C=kwargs.pop("C"))
+
         # if "blockyModel" in kwargs:  # redundant, now in fw
         #     self.fw.blockyModel = kwargs["blockyModel"]
         # if "stopAtChi1" in kwargs:
