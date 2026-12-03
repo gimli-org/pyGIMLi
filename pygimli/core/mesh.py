@@ -8,7 +8,9 @@ from .core import (cat, HexahedronShape, Line,
                    R3Vector, PolygonFace, TetrahedronShape, TriangleFace)
 from .logger import deprecated, error, info, warn, critical
 from .base import isR3Array
-from ..meshtools import mergePLC, exportPLC, interpolateAlongCurve
+from ..meshtools import (mergePLC, exportPLC, interpolateAlongCurve,
+                         extractUpperSurface2dMesh)
+
 
 
 def __Mesh_unique_dataKeys(self):
@@ -920,3 +922,18 @@ def __Mesh__createH2__(self):
         return __Mesh__createH2__Orig(self)
 
 Mesh.createH2 = __Mesh__createH2__
+
+
+def __Mesh__bboxString__(self):
+    """Bounding box (x0,y0,x1,y1) integer string."""
+    bb = self.boundingBox()
+    return f"{bb.xMin():.0f},{bb.yMin():.0f},{bb.xMax():.0f},{bb.yMax():.0f}"
+
+Mesh.bboxString = __Mesh__bboxString__
+
+
+def __Mesh__upperSurfaceMesh__(self):
+    return pg.meshtools.extractUpperSurface2dMesh(self)
+
+
+Mesh.upperSurfaceMesh = __Mesh__upperSurfaceMesh__
