@@ -1740,9 +1740,16 @@ def createForceVector(mesh, f, userData={}):
 
     Parameters
     ----------
+    mesh: :gimliapi:`GIMLI::Mesh`
+        Mesh for which the force vector is created.
     f: convertible
         List of rhs side options. Must be convertible to createLoadVector.
         See :py:mod:`createLoadVector`
+    userData: dict
+        Additional user data passed to the load vector creation.
+
+    Returns
+    -------
     rhs: np.array()
         Squeezed vector of length mesh.nodeCount() * mesh.dimensions()
     """

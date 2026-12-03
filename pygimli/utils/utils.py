@@ -808,15 +808,17 @@ def uniqueAndSum(indices, to_sum, return_index=False, verbose=False):
 
     Parameters
     ----------
-    ar : array_like
+    indices : array_like
         Input array. This will be flattened if it is not already 1-D.
     to_sum : array_like
         Input array to be summed over axis 0. Other existing axes will be
         broadcasted remain untouched.
     return_index : bool, optional
-        If True, also return the indices of `ar` (along the specified axis,
-        if provided, or in the flattened array) that result in the unique
-        array.
+        If True, also return the indices of the input array (along the
+        specified axis, if provided, or in the flattened array) that result in
+        the unique array.
+    verbose : bool, optional
+        If True, print additional information.
 
     Returns
     -------

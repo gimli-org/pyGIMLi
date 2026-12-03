@@ -1627,9 +1627,6 @@ def exportTrianglePoly(poly, fname, float_format='.15e'):
 
     float_format : string
         format string for floats according to str.format()
-
-    verbose : boolean [False]
-        Be verbose during import.
     """
     if fname.rfind('.poly') == -1:
         fname = fname + '.poly'

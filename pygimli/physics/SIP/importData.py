@@ -270,7 +270,7 @@ def readSIP256file(resfile, verbose=False):
 
     Parameters
     ----------
-    filename: str
+    resfile: str
         *.RES file (SIP256 raw output file)
     verbose: bool
         do some output [False]

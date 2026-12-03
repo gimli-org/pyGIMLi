@@ -503,6 +503,11 @@ def readAsDictionary(content, token=None, sep=None):  # obsolete due to numpy?
         When token is None, tokens will be the first row values.
         When token is a empty list, the tokens will be autonamed to
         'col' + str(ColNumber)
+    sep: str
+        Column separator; if None, each line is split at whitespace.
+
+    Returns
+    -------
     ret: dictionary
         Dictionary of all data
     """

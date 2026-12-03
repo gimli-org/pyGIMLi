@@ -205,8 +205,8 @@ def reciprocalProcessing(data, rel=True, maxrec=0.2, maxerr=0.2):
 
     Parameters
     ----------
-    out : pg.DataContainerERT
-        input data container with possible
+    data : pg.DataContainerERT
+        input data container with possible reciprocal pairs
     rel : bool
         base analysis on relative instead of absolute errors
     maxrec : float [0.2]

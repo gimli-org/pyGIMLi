@@ -182,7 +182,7 @@ def solvePressureWave(mesh, velocities, times, sourcePos, uSource, verbose=False
     velocities : array
         velocities for each cell of the mesh
 
-    time : array
+    times : array
         Time base definition
 
     sourcePos : RVector3
@@ -191,6 +191,9 @@ def solvePressureWave(mesh, velocities, times, sourcePos, uSource, verbose=False
     uSource : array
         u(t, sourcePos) source movement of length(times)
         Usually a Ricker wavelet of the desired seismic signal frequency.
+
+    verbose : bool [False]
+        Be verbose during the calculation.
 
     Returns
     -------
