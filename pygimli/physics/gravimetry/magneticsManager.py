@@ -95,14 +95,18 @@ class MagManager(MeshMethodManager):
         kwargs.setdefault("cmap", "bwr")
         ori = kwargs.pop("orientation", "horizontal")
         bg = kwargs.pop("background", None)
+        if "cMin" in kwargs and "cMax" in kwargs:
+            kwargs["vmin"] = kwargs.pop("cMin")
+            kwargs["vmax"] = kwargs.pop("cMax")
         if bg:
             from pygimli.viewer.mpl.overlayimage import underlayBKGMap
         for i, c in enumerate(cmp):
             fld = self.DATA[c]
             vv = max(-np.min(fld) * 1.0, np.max(fld) * 1.0)
-            sc = axs[i].scatter(
-                self.x, self.y, c=fld, vmin=-vv, vmax=vv, **kwargs
-            )
+            kw = kwargs.copy()
+            kw.setdefault("vmin", -vv)
+            kw.setdefault("vmax", vv)
+            sc = axs[i].scatter(self.x, self.y, c=fld, **kw)
             if bg is not None:
                 underlayBKGMap(ax=axs[i], mode=bg)
 
