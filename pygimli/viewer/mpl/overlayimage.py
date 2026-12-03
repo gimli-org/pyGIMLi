@@ -564,7 +564,16 @@ def underlayBKGMap(
     ax.imshow(im, extent=[bb[0], bb[2], bb[1], bb[3]], interpolation="nearest")
 
 
-def underlayImageFile(ax, imfile, extent=None, start=3, end=-4, sep=",", **kwargs):
+def underlayImageFile(
+    ax,
+    imfile: str,
+    extent=None,
+    start: int = 3,
+    end: int = -4,
+    sep: str = ",",
+    fitView: bool = False,
+    **kwargs,
+):
     """Underlay image from given file.
 
     Avoids downloading an image fitting the axis limits and takees a
@@ -574,10 +583,16 @@ def underlayImageFile(ax, imfile, extent=None, start=3, end=-4, sep=",", **kwarg
     ----------
     imfile : str
         name of the image file (needs to contain x0,y0,x1,y1)
+    extent : [float] | None
+        Image extent [x0, x1, y0, y1], taken from the file name if not given
     start : int
         position where x0 starts in filename (3)
     end : int
         position where y1 ends in filename (-4 = before .ext)
+    sep : str
+        separation between coordinates in name
+    fitView : bool
+        fit view to image
     """
     import matplotlib.image as mpimg
 
@@ -588,7 +603,6 @@ def underlayImageFile(ax, imfile, extent=None, start=3, end=-4, sep=",", **kwarg
         rect = np.array(imfile[start:end].split(sep), dtype=float)
         extent = rect[[0, 2, 1, 3]]
 
-    fitView = kwargs.pop("fitView", False)
     ax.imshow(im, extent=extent, interpolation="nearest", **kwargs)
     if not fitView:
         ax.set_xlim(xl)
