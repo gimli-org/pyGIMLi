@@ -814,6 +814,15 @@ html_context = {
 
 def setup(app: Sphinx):
     """Add functions to the Sphinx setup."""
-    from myst_parser._docs import MystExampleDirective, MystLexer
-    app.add_directive("myst-example", MystExampleDirective)
+    from myst_parser._docs import MystLexer
+
+    try:  # myst-parser >= 5
+        from myst_parser._docs import SyntaxExampleDocsDirective
+    except ImportError:  # myst-parser < 5
+        from myst_parser._docs import MystExampleDirective
+
+        exampleDirective = MystExampleDirective
+    else:
+        exampleDirective = SyntaxExampleDocsDirective
+    app.add_directive("myst-example", exampleDirective)
     app.add_lexer("myst", MystLexer)
