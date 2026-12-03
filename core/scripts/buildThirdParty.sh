@@ -427,6 +427,14 @@ buildBOOST(){
     echo "*** building boost ... $BOOST_VER $BOOST_URL/$BOOST_VERSION/$BOOST_VER'.tar.gz'"
     getWITH_WGET $BOOST_URL/$BOOST_VERSION $BOOST_SRC $BOOST_VER'.tar.gz'
 
+    # $BOOST_BUILD (b2 binary + project-config.jam + bin.v2/ cache) is never
+    # touched by getWITH_WGET's CLEAN handling above (that only covers
+    # $BOOST_SRC) -- without this, a stale project-config.jam (e.g. an old
+    # "using python : ... ;" pointing at a since-deleted/rebuilt venv) lives
+    # on forever regardless of --force/CLEAN.
+    if [ -n "$CLEAN" ]; then
+        rm -rf $BOOST_BUILD
+    fi
     if [ ! -d $BOOST_BUILD ]; then
         echo "copying sourcetree into build: $BOOST_BUILD"
         cp -r $BOOST_SRC $BOOST_BUILD

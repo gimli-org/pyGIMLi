@@ -32,7 +32,7 @@ class FDEM:
         x: array
             Array of measurement positions
 
-        freq: array
+        freqs: array
             Measured frequencies
 
         coilSpacing : float
