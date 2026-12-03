@@ -1,4 +1,4 @@
-from setuptools import setup, find_packages
+from setuptools import find_namespace_packages, setup
 from setuptools.dist import Distribution
 import sys, os
 from os import path
@@ -34,7 +34,12 @@ setup(
     author="Carsten Rücker, Thomas Günther, Florian Wagner",
     author_email="mail@pygimli.org",
     url="http://www.pygimli.org",
-    packages=find_packages(),
+    # libs/ holds the shared libraries and has no __init__.py, so it is a
+    # namespace package. Restrict discovery to the package tree, otherwise
+    # stale build/ or dist/ directories would be picked up as packages.
+    packages=find_namespace_packages(
+        include=["@TARGET_NAME@", "@TARGET_NAME@.*"]
+    ),
     description="Geophysical modelling and inversion library",
     long_description=open(
         path.join(HERE, "readme.md"), encoding="utf-8"
