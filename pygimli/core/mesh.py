@@ -793,19 +793,22 @@ def __Mesh__populate__(self, prop:str, value):
     ---------
     prop : str
         property to be filled, i.e. mesh[prop]
-    value : array|dict|map
+    value : dict|map|array|float
         values to be sorted into field
+        * dict like {1: 100, 2: 1000}
+        * map like [[1, 100], [2, 1000]]
         * full length (cellCount) array
         * array indexing into cell markers
-        * map like [[1, 100], [2, 1000]]
-        * dict like {1: 100, 2: 1000}
+        * float
     Return
     ------
     field : array (length cellCount)
     """
     from pygimli.solver import parseMapToCellArray
 
-    if isinstance(value, dict):
+    if isinstance(value, (float, int)):
+        self[prop] = value
+    elif isinstance(value, dict):
         self[prop] =  parseMapToCellArray(value, self)
     elif hasattr(value, '__iter__'):
         if hasattr(value[0], '__iter__'):
