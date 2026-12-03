@@ -329,7 +329,7 @@ def patchValMap(
         pp.set_edgecolor("black")
         pp.set_linewidth(0.1)
 
-    cmap = pg.viewer.mpl.cmapFromName(**kwargs)
+    cmap = pg.viewer.mpl.cMapFromName(**kwargs)
     if kwargs.pop("markOutside", False):
         cmap.set_bad("grey")
         cmap.set_under("darkgrey")

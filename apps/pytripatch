@@ -24,7 +24,7 @@ except ImportError as err:
     ) from err
 
 import pygimli.viewer.mpl
-from pygimli.viewer.mpl.colorbar import cmapFromName
+from pygimli.viewer.mpl.colorbar import cMapFromName
 from pygimli.viewer.mpl import drawParameterConstraints, CellBrowser
 from pygimli.utils.base import interperc
 
@@ -308,7 +308,7 @@ def showMeshPatch(
         )
 
     if cmapname is not None:
-        cmap = cmapFromName(cmapname)
+        cmap = cMapFromName(cmapname)
         patches.set_cmap(cmap)
 
     patches.set_edgecolor("face")
@@ -828,7 +828,7 @@ def main(argv):
         else:
             norm = mpl.colors.NoNorm(vmin=cmin, vmax=cmax)
 
-        cmap = cmapFromName(options.cmapname)
+        cmap = cMapFromName(options.cmapname)
 
         cbar = mpl.colorbar.ColorbarBase(
             axes, norm=norm, cmap=cmap, orientation=orientation

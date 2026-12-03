@@ -192,7 +192,7 @@ def draw1DColumn(
 
     if cMap is not None:
         if isinstance(cMap, str):
-            pp.set_cmap(pg.viewer.mpl.cmapFromName(cMap))
+            pp.set_cmap(pg.viewer.mpl.cMapFromName(cMap))
         else:
             pp.set_cmap(cMap)
 

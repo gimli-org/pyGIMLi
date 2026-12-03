@@ -4,7 +4,9 @@
 import hashlib
 import logging
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from optparse import OptionParser
@@ -185,6 +187,42 @@ class DocExtractor(doc_extractor_i):
         return "Doku coming soon"
 
 
+def gccStlIteratorHeader(compilerPath):
+    """Return (major, path) of the bits/stl_iterator.h the compiler uses.
+
+    Clang, and therefore CastXML, takes the C++ standard library headers
+    from the GCC installation it discovers. That is not necessarily the
+    newest GCC installed on the system, so the header to patch has to be
+    looked up through the compiler instead of guessed from the filesystem.
+    Returns None if the include search path cannot be determined.
+    """
+    candidates = []
+    if compilerPath:
+        candidates.append(compilerPath)
+    candidates.extend(
+        path for path in (shutil.which("c++"), shutil.which("g++")) if path
+    )
+    for candidate in candidates:
+        try:
+            result = subprocess.run(  # noqa: S603 - compiler path from CMake
+                [candidate, "-x", "c++", "-E", "-v", "-"],
+                input="",
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        for line in result.stderr.splitlines():
+            match = re.search(r"/include/g\+\+-v(\d+)$", line.strip())
+            if match is None:
+                continue
+            header = Path(line.strip()) / "bits" / "stl_iterator.h"
+            if header.is_file():
+                return int(match.group(1)), header
+    return None
+
+
 def generate(defined_symbols, extraIncludes):
     """Generate the python binding sources into ./generated."""
     messages.disable(
@@ -306,33 +344,20 @@ def generate(defined_symbols, extraIncludes):
     # std::vector/std::string use deep inside the STL headers. Fix by
     # placing a patched copy of bits/stl_iterator.h (with the offending
     # attribute removed) first in the include search path.
+    # The patch must come from the GCC version the compiler actually uses:
+    # overriding it with another version mixes incompatible STL headers and
+    # breaks the build (e.g. redefinition of __niter_base).
     if sys.platform != "win32":
-        _candidates = sorted(
-            str(p)
-            for p in Path("/usr/lib/gcc").glob(
-                "*/*/include/g++*/bits/stl_iterator.h"
-            )
-        )
-        # Only apply when GCC 16 headers are present (the __always_inline__
-        # friend operator- regression was introduced in GCC 16).
-        _candidates = [
-            p
-            for p in _candidates
-            if "/gcc/x86_64" in p.replace("\\", "/")
-            and int(p.split("/gcc/")[1].split("/")[1].split(".")[0]) >= 16
-        ]
-        if _candidates:
-            _stl_iter_orig = _candidates[-1]  # newest GCC >= 16 version
-            _patch_dir = tempfile.mkdtemp(prefix="gimli_castxml_compat_")
-            _bits_dir = Path(_patch_dir) / "bits"
-            _bits_dir.mkdir()
-            with Path(_stl_iter_orig).open() as _f:
-                _content = _f.read()
+        _gccHeader = gccStlIteratorHeader(compiler_path)
+        if _gccHeader is not None and _gccHeader[0] >= 16:
+            _stlIterOrig = _gccHeader[1]
+            _patchDir = tempfile.mkdtemp(prefix="gimli_castxml_compat_")
+            _bitsDir = Path(_patchDir) / "bits"
+            _bitsDir.mkdir()
+            _content = _stlIterOrig.read_text()
             # Replace the decltype trailing return type with explicit
             # difference_type to avoid clang 18 evaluating __lhs.base()
             # while __normal_iterator is still incomplete (GCC 16 regression).
-            import re
-
             _content = re.sub(
                 r"\[\[__nodiscard__,\s*__gnu__::__always_inline__\]\]"
                 r"(\s+friend\s+// _GLIBCXX_RESOLVE_LIB_DEFECTS"
@@ -342,13 +367,13 @@ def generate(defined_symbols, extraIncludes):
                 r"[[__nodiscard__]]\1difference_type\2",
                 _content,
             )
-            with (_bits_dir / "stl_iterator.h").open("w") as _f:
+            with (_bitsDir / "stl_iterator.h").open("w") as _f:
                 _f.write(_content)
-            Settings.includes_paths.insert(0, _patch_dir)
+            Settings.includes_paths.insert(0, _patchDir)
             logger.info(
                 "castxml compat: patched %s -> %s",
-                _stl_iter_orig,
-                str(_bits_dir / "stl_iterator.h"),
+                str(_stlIterOrig),
+                str(_bitsDir / "stl_iterator.h"),
             )
 
     logger.info(f"caster_path={casterpath}")
