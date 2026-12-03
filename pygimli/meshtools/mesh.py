@@ -2610,19 +2610,22 @@ def extractUpperSurface2dMesh(mesh, zCut=None):
 
     return mesh2d
 
+
 def topographyParallelPlane(mesh, depth=0):
-    """Return topography-parallel plane.
+    """Return topography-parallel plane at a given depth.
 
     Parameters
     ----------
-    mesh : pg.Mesh
+    mesh: pg.Mesh
         input mesh
-
 
     Returns
     -------
+    surf: pg.Mesh
+        2D mesh representing the topography-parallel plane.
     """
     surf = extractUpperSurface2dMesh(mesh)
     surf.translate([0, 0, -depth])
     for k in mesh.dataKeys():
         surf[k] = pg.interpolate(mesh, mesh[k], surf.cellCenters())
+    return surf

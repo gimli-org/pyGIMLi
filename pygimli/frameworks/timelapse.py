@@ -83,7 +83,8 @@ class MultiFrameModelling(MeshModelling):
             # make a copy because it will be overwritten
             self.C1u = pg.SparseMapMatrix(self.constraintsRef())
             self.C1 = pg.matrix.MultLeftMatrix(
-                self.C1u, self.regionManager().constraintWeights())
+                self.C1u, self.regionManager().constraintWeights()
+            )
         else:
             self.C1 = self.constraints()
 

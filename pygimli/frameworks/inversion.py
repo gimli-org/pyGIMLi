@@ -134,6 +134,7 @@ class InversionBase:
     def dataVector(self):
         """Return data vector as used in inversion (with trans)."""
         return self.dataTrans(self.dataVals)
+
     @property  # not sure if we need it
     def response(self):
         """Return last forward response."""
@@ -814,7 +815,13 @@ class GaussNewtonInversion(InversionBase):
             deltaG = (self.c - self.G * model) * sqrt(self.my)
             rhs = pg.cat(rhs, deltaG)
 
-        dM = lssolver(self.A, rhs, maxiter=self.LSiter, tol=self.LStol, verbose=self.verbose)
+        dM = lssolver(
+            self.A,
+            rhs,
+            maxiter=self.LSiter,
+            tol=self.LStol,
+            verbose=self.verbose,
+        )
         return dM
 
 

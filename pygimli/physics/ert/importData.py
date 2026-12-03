@@ -594,15 +594,15 @@ def readAsDictionary(content, token=None, sep=None):  # obsolete due to numpy?
 
 
 def importSyscalPro(filename, verbose=False, return_header=False):
-    """READ IRIS Syscal Pro or Elrec Pro file (binary *.bin)
+    """Read IRIS Syscal Pro or Elrec Pro file (binary *.bin).
 
-       Ported from matlab version (from Tobias Pfaff, Uni Heidelberg)
+    Ported from matlab version (from Tobias Pfaff, Uni Heidelberg)
     """
     import struct
 
     data = pg.DataContainerERT()
 
-    with open(filename, 'rb') as fi:
+    with Path(filename).open("rb") as fi:
         readData = fi.read()
 
         # Filesize: 1029 (bytes header) + nBlocks * 304 (bytes per block)
@@ -614,9 +614,11 @@ def importSyscalPro(filename, verbose=False, return_header=False):
             headerIdentification = str(readData[0:20])
             if verbose:
                 pg.debug(headerIdentification)
-            if 'Pro' not in headerIdentification and False:
-                raise Exception('This is probably no SYSCAL Pro data file: ' +
-                                filename + " : " + headerIdentification)
+            if "Pro" not in headerIdentification and False:
+                raise ValueError(
+                    "This is probably no SYSCAL Pro data file: "
+                    f"{filename} : {headerIdentification}"
+                )
 
             measureingTime = readData[20:40]
             if verbose:
@@ -624,9 +626,10 @@ def importSyscalPro(filename, verbose=False, return_header=False):
 
             startBlock = 1029  # hex 404
         else:
-            raise Exception('Size of the SYSCAL Pro data file is not valid: ' +
-                            filename + " : " + str(len(readData)) + " ; " +
-                            str(nBlocks))
+            raise ValueError(
+                "Size of the SYSCAL Pro data file is not valid: "
+                f"{filename} : {len(readData)} ; {nBlocks}"
+            )
 
         # the file size and header seems to be ok. start parsing.
         nBlocks = int(nBlocks)
@@ -650,61 +653,64 @@ def importSyscalPro(filename, verbose=False, return_header=False):
         valid = pg.Vector(nBlocks)  # store visibility prefilterd in prosys
         header = {}
         for i in range(nBlocks):
-            block = readData[startBlock:startBlock+304]
+            block = readData[startBlock : startBlock + 304]
             # short(max cycles) , short(min cycles), float32(measurement time),
             # float32(delay for measurement)
-            [maxCyles, minCycles, measTime, delayTime, visible] = \
-                struct.unpack_from('hhffi', block, offset=0)  # 16 byte
+            [maxCyles, minCycles, measTime, delayTime, visible] = (
+                struct.unpack_from("hhffi", block, offset=0)
+            )  # 16 byte
 
-            valid[i] = (visible == 1)
+            valid[i] = visible == 1
             delay[i] = delayTime
             # Read electrode positions for each data
             # (C1_x C2_x P1_x P2_x C1_y C2_y P1_y P2_y C1_z C2_z P1_z P2_z)
-            ePos = struct.unpack_from('ffff ffff ffff', block, offset=16)
+            ePos = struct.unpack_from("ffff ffff ffff", block, offset=16)
             eaID, ebID, emID, enID = -1, -1, -1, -1
-            if (ePos[0] < 99999.99):
+            if ePos[0] < 99999.99:
                 eaID = data.createSensor(pg.Pos(ePos[0], ePos[4], ePos[8]))
-            if (ePos[1] < 99999.99):
+            if ePos[1] < 99999.99:
                 ebID = data.createSensor(pg.Pos(ePos[1], ePos[5], ePos[9]))
-            if (ePos[2] < 99999.99):
+            if ePos[2] < 99999.99:
                 emID = data.createSensor(pg.Pos(ePos[2], ePos[6], ePos[10]))
-            if (ePos[3] < 99999.99):
+            if ePos[3] < 99999.99:
                 enID = data.createSensor(pg.Pos(ePos[3], ePos[7], ePos[11]))
 
             data.createFourPointData(i, eaID, ebID, emID, enID)
 
             # Read data float32 (sp, vp, in, rho, gm, dev)
-            [sp[i], vp[i], curr[i], rhoDummy, gm[i], dev[i]] = \
-                struct.unpack_from('fff fff', block, offset=64)
+            [sp[i], vp[i], curr[i], rhoDummy, gm[i], dev[i]] = (
+                struct.unpack_from("fff fff", block, offset=64)
+            )
 
             # Time domain IP chargeability time window lengths
-            TM[i, :] = struct.unpack_from('20f', block, offset=88)
+            TM[i, :] = struct.unpack_from("20f", block, offset=88)
             # Associated partial chargeabilities
-            MA[i, :] = struct.unpack_from('20f', block, offset=168)
+            MA[i, :] = struct.unpack_from("20f", block, offset=168)
             # Read auxiliary information
-            [stacks[i], rs_check[i], vab[i], bat_tx[i], bat_rx[i], temp[i]] = \
-                struct.unpack_from('ffffff', block, offset=272)
+            [stacks[i], rs_check[i], vab[i], bat_tx[i], bat_rx[i], temp[i]] = (
+                struct.unpack_from("ffffff", block, offset=272)
+            )
 
             startBlock += 304
 
-        data.set('valid', valid)
-        data.add('sp', sp, 'Self potential (Please check this).|V')
-        data.add('u', vp * 1e-3, 'Measured voltage difference|V')
-        data.add('i', curr * 1e-3, 'Injected current|A')
-        data.add('gm', gm, 'Chargeability|mV/V')
-        data.add('ip', gm, 'Induced polarisation|mV/V')
-        data.add('err', dev, 'Standard deviation')
-        data.add('stacks', stacks)
-        data.add('TM0', delay)
-        data.add('rs_check', rs_check)
-        data.add('vab', vab, 'Injected Voltage|V')
-        data.add('bat_tx', bat_tx, 'Battery Voltage|V')
-        data.add('bat_rx', bat_rx, 'Battery Voltage|V')
-        data.add('temp', temp, 'Temperature|C')
+        data.set("valid", valid)
+        data.add("sp", sp, "Self potential (Please check this).|V")
+        data.add("u", vp * 1e-3, "Measured voltage difference|V")
+        data.add("i", curr * 1e-3, "Injected current|A")
+        data.add("gm", gm, "Chargeability|mV/V")
+        data.add("ip", gm, "Induced polarisation|mV/V")
+        data.add("err", dev, "Standard deviation")
+        data.add("stacks", stacks)
+        data.add("TM0", delay)
+        data.add("rs_check", rs_check)
+        data.add("vab", vab, "Injected Voltage|V")
+        data.add("bat_tx", bat_tx, "Battery Voltage|V")
+        data.add("bat_rx", bat_rx, "Battery Voltage|V")
+        data.add("temp", temp, "Temperature|C")
 
         for i in range(20):
-            data.set('TM' + str(i+1), TM[:, i])
-            data.set('M' + str(i+1), MA[:, i])
+            data.set("TM" + str(i + 1), TM[:, i])
+            data.set("M" + str(i + 1), MA[:, i])
 
         data.sortSensorsX()
 
@@ -715,13 +721,13 @@ def importSyscalPro(filename, verbose=False, return_header=False):
 
 
 def import4PointLight(filename, verbose=False):
-    """Import Lippmann 4-point light instrument data (*.tx0)"""
-    known_tokens = ['A', 'B', 'M', 'N', 'U', 'I', 'rho', 'phi', 'dU', 'dU90']
+    """Import Lippmann 4-point light instrument data (*.tx0)."""
+    known_tokens = ["A", "B", "M", "N", "U", "I", "rho", "phi", "dU", "dU90"]
     data = pg.DataContainerERT()
     nel = 0
     datnr, toknr = [], []
 
-    with open(filename, 'r', encoding='utf8', errors='replace') as fi:
+    with Path(filename).open(encoding="utf8", errors="replace") as fi:
         content = fi.readlines()
 
     # if content[0][0] == 'S' and content[-1][0] == 'E':
@@ -734,59 +740,62 @@ def import4PointLight(filename, verbose=False):
         if verbose:
             pass
 
-        line = line.rstrip('\n').replace(',', '.')
-        if (line.find('* Electrode last num') >= 0):
+        line = line.rstrip("\n").replace(",", ".")
+        if line.find("* Electrode last num") >= 0:
             nel = int(line.split()[-1])  # number of electrodes
             if verbose:
                 pg.debug(nel, "electrodes")
             for n in range(nel):
                 # create dummy sensors in case of Roll-along files where first
                 # sensors are missing
-                data.createSensor(pg.Pos(-1000.+n, 0., 0.))
+                data.createSensor(pg.Pos(-1000.0 + n, 0.0, 0.0))
 
-        if line.find('* Count') == 0:
+        if line.find("* Count") == 0:
             nData = int(line.split()[-1])  # number of data
 
-        if (line.find('* Electrode [') == 0):
+        if line.find("* Electrode [") == 0:
             sxyz = line.split()[-3:]
-            if sxyz[-1] == 'X':
+            if sxyz[-1] == "X":
                 sxyz = line.split()[-4:-1]
             pos = pg.Pos(float(sxyz[0]), float(sxyz[1]), float(sxyz[2]))
-            data.setSensorPosition(int(line[13:16])-1, pos)
+            data.setSensorPosition(int(line[13:16]) - 1, pos)
 
-        if (line.find('* num') == 0):
+        if line.find("* num") == 0:
             if 1:
-                d = readAsDictionary(content[i+1:], content[i].split()[1:])
+                d = readAsDictionary(content[i + 1 :], content[i].split()[1:])
                 if verbose:
                     pg.debug("Token:", d.keys())
 
-                if d['num'][-1] != len(d['num']):
-                    pg.debug(d['num'][-1], len(d['num']))
-                    raise Exception('Insufficient data found!')
+                if d["num"][-1] != len(d["num"]):
+                    pg.debug(d["num"][-1], len(d["num"]))
+                    raise ValueError("Insufficient data found!")
 
-                data.resize(len(d['num']))
+                data.resize(len(d["num"]))
                 for i in range(data.size()):
                     data.createFourPointData(
-                        i, int(d['A'][i]-1), int(d['B'][i]-1),
-                        int(d['M'][i]-1), int(d['N'][i]-1))
+                        i,
+                        int(d["A"][i] - 1),
+                        int(d["B"][i] - 1),
+                        int(d["M"][i] - 1),
+                        int(d["N"][i] - 1),
+                    )
 
-                data.set('i', np.array(d['I'])/1000.0)
-                data.set('u', np.array(d['U'])/1000.0)
-                data.set('ip', np.array(d['phi']))
-                data.set('rhoa', np.array(d['rho']))
-                data.set('err', np.array(d['dU'])/100)
+                data.set("i", np.array(d["I"]) / 1000.0)
+                data.set("u", np.array(d["U"]) / 1000.0)
+                data.set("ip", np.array(d["phi"]))
+                data.set("rhoa", np.array(d["rho"]))
+                data.set("err", np.array(d["dU"]) / 100)
                 if "dU90" in d:
-                    data.set('iperr', np.array(d['dU90'])/100)
+                    data.set("iperr", np.array(d["dU90"]) / 100)
 
             else:
-
                 # evaluate tokens (physical fields) in file
                 for nr, tok in enumerate(line[1:].split()):
-                    if (known_tokens.count(tok)):
+                    if known_tokens.count(tok):
                         datnr.append(nr)
                         toknr.append(known_tokens.index(tok))
 
-                known_tokens[6:10] = ['rhoa', 'ip', 'err', 'iperr']  # to BERT
+                known_tokens[6:10] = ["rhoa", "ip", "err", "iperr"]  # to BERT
                 if verbose:
                     pg.debug(datnr, toknr, [known_tokens[t] for t in toknr])
                 dataSect = -2  # prepare to be in data section 2 lines later
@@ -797,22 +806,26 @@ def import4PointLight(filename, verbose=False):
                 sabmn = line.split()
 
                 if dataSect >= nData:
-                    data.resize(dataSect+1)
+                    data.resize(dataSect + 1)
                 # create electrode array
-                data.createFourPointData(dataSect,
-                                         int(sabmn[1])-1, int(sabmn[2])-1,
-                                         int(sabmn[3])-1, int(sabmn[4])-1)
+                data.createFourPointData(
+                    dataSect,
+                    int(sabmn[1]) - 1,
+                    int(sabmn[2]) - 1,
+                    int(sabmn[3]) - 1,
+                    int(sabmn[4]) - 1,
+                )
 
                 for i in range(4, len(toknr)):  # all tokens except ABMN
                     itok = known_tokens[toknr[i]].lower()
                     try:
                         ff = float(sabmn[datnr[i]])
-                        if itok.lower() == 'err':
+                        if itok.lower() == "err":
                             ff = ff / 100
-                        if itok.lower() == 'i':
-                            ff = ff / 1000.
-                        if itok.lower() == 'u':
-                            ff = ff / 1000.
+                        if itok.lower() == "i":
+                            ff = ff / 1000.0
+                        if itok.lower() == "u":
+                            ff = ff / 1000.0
 
                         data(itok)[dataSect] = ff
                     except IndexError:
@@ -822,7 +835,7 @@ def import4PointLight(filename, verbose=False):
                 dataSect += 1  # so that unit line will not be read
 
     if data.size() == 0:
-        raise Exception('No Data found in import4PointLight')
+        raise ValueError("No Data found in import4PointLight")
 
     return data
 

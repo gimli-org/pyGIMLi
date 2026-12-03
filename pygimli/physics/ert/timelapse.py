@@ -605,13 +605,15 @@ class TimelapseERT:
         kwargs.setdefault("cMax", 5)
         from matplotlib.backends.backend_pdf import PdfPages
 
-        with PdfPages(self.name+'-misfits.pdf') as pdf:
+        with PdfPages(self.name + "-misfits.pdf") as pdf:
             fig = pg.plt.figure(figsize=kwargs.pop("figsize", [5, 5]))
             for i in range(self.DATA.shape[1]):
                 ax = fig.subplots()
                 self.showData(self.misfits[:, i], ax=ax, **kwargs)
-                ax.set_title(str(i)+": "+ self.times[i].isoformat(" ", "minutes"))
-                fig.savefig(pdf, format='pdf')
+                ax.set_title(
+                    str(i) + ": " + self.times[i].isoformat(" ", "minutes")
+                )
+                fig.savefig(pdf, format="pdf")
                 fig.clf()
 
     def showFit(self, **kwargs):
