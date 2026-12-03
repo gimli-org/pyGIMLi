@@ -21,8 +21,13 @@ from .core import (
 
 from .logger import error, info, warn, critical, _r
 from .base import isR3Array
-
-from ..meshtools import mergePLC, exportPLC, interpolateAlongCurve, interpolate
+from ..meshtools import (
+    exportPLC,
+    extractUpperSurface2dMesh,
+    interpolate,
+    interpolateAlongCurve,
+    mergePLC,
+)
 
 
 ### for compatibility
@@ -1185,3 +1190,20 @@ def _Mesh__createH2_(self):
 
 
 Mesh.createH2 = _Mesh__createH2_
+
+
+def _Mesh__bboxString_(self):
+    """Bounding box (x0,y0,x1,y1) integer string."""
+    bb = self.boundingBox()
+    return f"{bb.xMin():.0f},{bb.yMin():.0f},{bb.xMax():.0f},{bb.yMax():.0f}"
+
+
+Mesh.bboxString = _Mesh__bboxString_
+
+
+def _Mesh__upperSurfaceMesh_(self):
+    """Return mesh of the upper surface."""
+    return extractUpperSurface2dMesh(self)
+
+
+Mesh.upperSurfaceMesh = _Mesh__upperSurfaceMesh_
