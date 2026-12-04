@@ -1454,7 +1454,7 @@ def readGambitNeutral(fileName, verbose=False):
 
     Parameters
     ----------
-    fName : string
+    fileName : string
         Filename of the file to read (\\*.n, \\*.e \\*.f)
 
     verbose : boolean, optional
