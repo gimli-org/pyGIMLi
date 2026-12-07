@@ -2249,7 +2249,7 @@ def createParaMesh2DGrid(sensors, paraDX=1, paraDZ=1, paraDepth=0, nLayers=11,
     return mesh
 
 
-def extractUpperSurface2dMesh(mesh, zCut=None):
+def extractUpperSurface2dMesh(mesh, zCut=None, return_bmesh=False):
     """Extract 2d mesh from the upper surface of a 3D mesh.
 
     Useful for showing a quick 2D plot of a 3D parameter distribution
@@ -2302,7 +2302,10 @@ def extractUpperSurface2dMesh(mesh, zCut=None):
     for k in mesh.dataKeys():
         mesh2d[k] = mesh[k][cind]
 
-    return mesh2d
+    if return_bmesh:
+        return mesh2d, bMesh
+    else:
+        return mesh2d
 
 def topographyParallelPlane(mesh, depth=0):
     """Return topography-parallel plane.
@@ -2311,12 +2314,15 @@ def topographyParallelPlane(mesh, depth=0):
     ----------
     mesh : pg.Mesh
         input mesh
-
+    depth : float
+        depth of the plane below the topography
 
     Returns
     -------
     """
-    surf = extractUpperSurface2dMesh(mesh)
-    surf.translate([0, 0, -depth])
+    surf, bmesh = extractUpperSurface2dMesh(mesh, return_bmesh=True)
+    bmesh.translate([0, 0, -depth])
     for k in mesh.dataKeys():
-        surf[k] = pg.interpolate(mesh, mesh[k], surf.cellCenters())
+        surf[k] = pg.interpolate(mesh, mesh[k], bmesh.boundaryCenters())
+
+    return surf
