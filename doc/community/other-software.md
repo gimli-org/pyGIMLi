@@ -68,6 +68,10 @@ A Python/PyQt5 GUI application for seismic refraction data display, picking, for
 
 > Michel, H. (2025). Sardine Reborn. Zenodo. [DOI: 10.5281/zenodo.15089167](https://doi.org/10.5281/zenodo.15089167)
 
+## IndieML VES <a href="https://github.com/ezchx/indieml-ves" title="GitLab Repository"><i class="fa-brands fa-gitlab"></i></a>
+
+An open-source Python toolkit and web service for 1D Vertical Electrical Sounding (VES) forward modeling and Occam inversion. Built on FastAPI and pyGIMLi's `VESRhoModelling`, it provides a browser interface, public REST API, and remote Model Context Protocol (MCP) server supporting Schlumberger and Wenner arrays with Morozov discrepancy auto-regularization and sensitivity envelopes.
+
 ---
 
 ```{note}
