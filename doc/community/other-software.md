@@ -76,7 +76,7 @@ An open-source Python toolkit and web service for 1D Vertical Electrical Soundin
 
 A pair of open-source PyQt5 GUIs for teaching DC resistivity methods to students in geotechnical engineering (Bachelor and Master levels), with features unlocked step by step by course level. geoelec-ert handles 2D electrical resistivity tomography: it loads data, filters it interactively, runs inversions with pyGIMLi's `ERTManager`, and shows coverage, sensitivity and depth-of-investigation (DOI) maps. geoelec-ves handles 1D vertical electrical sounding (Schlumberger and Wenner): it joins segments with different MN spacings, compares layered models through pyGIMLi's `VESModelling`, and runs Marquardt inversion. Hovering a point shows the current lines and the measurement's sensitivity.
 
-> Bottelin, P. (2026). geoelec: teaching GUIs for DC resistivity (2D ERT and 1D VES), based on pyGIMLi. Zenodo. [DOI: 10.5281/zenodo.25087503](https://doi.org/10.5281/zenodo.25087503)
+> Bottelin, P. (2026). geoelec: teaching GUIs for DC resistivity (2D ERT and 1D VES), based on pyGIMLi. Zenodo. [DOI: 10.5281/zenodo.25087502](https://doi.org/10.5281/zenodo.25087502)
 
 ---
 
