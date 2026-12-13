@@ -85,14 +85,22 @@ def fstring(fri):
     return fstr
 
 
-def readTXTSpectrum(filename, nfr=0, namp=1, nphi=3, sphi=-1):
+def readTXTSpectrum(filename, nfr=0, namp=1, nphi=3, sphi=None):
     """Read spectrum from ZEL device output (txt) data file."""
     f, amp, phi = [], [], []
     with Path(filename).open() as fid:
         lines = fid.readlines()
+        if sphi is None:
+            sphi = -1.0
+            if lines[0].find('°') > -1 or lines[0].find('deg') > -1:
+                sphi = -np.pi/180.
         for line in lines[1:]:
-            snums = line.replace(';', ' ').split()
-            if len(snums) > 3:
+            snums = line.replace(';', ' ').replace(',', ' ').split()
+            if len(snums) == 3:
+                f.append(float(snums[0]))
+                amp.append(float(snums[1]))
+                phi.append(sphi*float(snums[2]))
+            elif len(snums) > 3:
                 f.append(float(snums[nfr]))
                 amp.append(float(snums[namp]))
                 phi.append(sphi*float(snums[nphi]))
