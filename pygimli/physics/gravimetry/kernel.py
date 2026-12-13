@@ -2,6 +2,12 @@
 import numpy as np
 import pygimli as pg
 from pygimli.utils import ProgressBar
+# make tqdm optional to avoid dependency issues in pygimli
+try:
+    from tqdm import tqdm
+except ImportError:
+    def tqdm(iterable, **kwargs):
+        return iterable
 
 
 @pg.cache
@@ -78,7 +84,7 @@ def SolveGravMagHolstein(mesh, pnts, cmp, igrf=None):  # , foot=np.inf):
     temp = np.zeros((len(pnts), lb[0], len(cmp)))
     pBar = ProgressBar(its=len(pnts), width=40, sign='+')
     nb = n_list[b_list]
-    for i, p in enumerate(pnts):
+    for i, p in tqdm(enumerate(pnts)):
         r1 = nb - p
         r2 = r1[:, rs, :]
         r0 = r2 - r1
