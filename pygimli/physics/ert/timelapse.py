@@ -108,6 +108,9 @@ class TimelapseERT():
         if len(self.times) != nt:  # default: days from now
             self.times = datetime.now() + np.arange(nt) * timedelta(days=1)
 
+        if isinstance(self.times[0], str):
+            self.times = [datetime.fromisoformat(t) for t in self.times]
+
     def __repr__(self):  # for print function
         """Return string representation of the class."""
         out = ['Timelapse ERT data:', self.data.__str__()]
