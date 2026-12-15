@@ -394,8 +394,8 @@ def combineMultipleData(DATA):
     uI = uniqueERTIndex(scheme)   #, unify=False)
     R = np.ones([scheme.size(), len(DATA)]) * np.nan
     IP = R.copy()
-    ERR = np.zeros_like(R)
-    IPERR = R.copy()
+    ERR = np.ones_like(R) * 100
+    IPERR = ERR.copy()
     if not scheme.haveData('k'):  # just do that only once
         scheme['k'] = createGeometricFactors(scheme)  # check numerical
 

@@ -472,6 +472,7 @@ class TimelapseERT():
         arhoa[rhoa.mask] = np.nanmedian(arhoa)
         data = self.data.copy()
         data["rhoa"] = arhoa
+        err[rhoa.mask] = 1e5
         err_arr = np.asarray(err)
         if err_arr.size == 0 or np.all(~np.isfinite(err_arr)) or np.all(np.isnan(err_arr)):
             data.estimateError()
