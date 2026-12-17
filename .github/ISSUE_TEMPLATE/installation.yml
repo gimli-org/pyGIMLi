@@ -1,5 +1,5 @@
 name: Installation or Environment Issue
-description: Report problems with installing, updating, importing pyGIMLi, or generating an environment report.
+description: Please use this form to report problems with installing, updating, importing pyGIMLi, or generating an environment report.
 labels: ["bug"]
 
 body:
