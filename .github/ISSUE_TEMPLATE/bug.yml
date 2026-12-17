@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for reporting an issue!
+        Thanks for taking the time to fill out this bug report! To facilitate efficient support, please fill out all the information applicable to your issue.
 
         Please use this form if pyGIMLi can be imported successfully and `pg.Report()` can generate a complete environment report.
 
