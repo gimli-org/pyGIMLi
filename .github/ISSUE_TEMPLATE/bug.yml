@@ -1,114 +1,127 @@
-name: Bug Report
-description: Please use this form to file a bug report.
+name: Code or Runtime Issue
+description: Report a problem when pyGIMLi can be imported successfully but does not behave as expected.
 labels: ["bug"]
+
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time to fill out this bug report! To facilitate efficient support, please fill out all the information applicable to your issue.
+      value: |
+        Thank you for reporting an issue!
+
+        Please use this form if pyGIMLi can be imported successfully and `pg.Report()` can generate a complete environment report.
+
+        Otherwise, please use the **Installation or Environment Issue** template instead.
+
   - type: markdown
     attributes:
-      value: "### Your environment"
+      value: |
+        &nbsp;
+
+        ## 1. Environment
+
   - type: textarea
     id: environment-report
     attributes:
       label: Your environment
-      description: Please provide the output of `print(pygimli.Report())` here. If that does not work, please fill out the information on operating system, Python version and pyGIMLi version below.
+      description: |
+          Run the following command in your terminal after activating your Python environment and paste the complete Scooby Report below.
+        
+          `python -c "import pygimli as pg; print(pg.Report())"`
       render: shell
+    validations:
+      required: true
+
   - type: dropdown
-    id: os
-    attributes:
-      label: Operating System
-      description: Which operating system are you using?
-      options:
-        - Windows
-        - Mac
-        - Linux
-  - type: dropdown
-    id: python-version
-    attributes:
-      label: Which Python version are you using?
-      options:
-        - 3.15
-        - 3.14
-        - 3.13
-        - 3.12
-        - 3.11
-        - 3.10
-        - 3.9
-        - Other version, please specify below
-  - type: input
     id: way-of-installation
     attributes:
       label: Way of installation
-      description: Please describe your way of installing pyGIMLi, e.g. Conda package, manual compilation from source etc.
-  - type: dropdown
-    id: pygimli-version
-    attributes:
-      label: Which version of PyGIMLI are you using?
-      description: Output of `print(pygimli.__version__)`
+      description: Select your installation method if known.
       options:
-        - 1.6.1
-        - 1.6.0
-        - 1.5.5
-        - 1.5.4
-        - 1.5.3
-        - 1.5.2
-        - 1.5.1
-        - 1.5.0
-        - Other version, please specify below
+        - pip
+        - conda
+        - uv
+        - Pixi (Conda)
+        - Pixi (PyPI)
+        - Source installation
+        - Other
+        - Unknown
+
+  - type: dropdown
+    id: source-modified
+    attributes:
+      label: Have you modified the pyGIMLi source code?
+      options:
+        - "No"
+        - "Yes"
+        - "Not sure"
+    validations:
+      required: true
+      
+  - type: textarea
+    id: source-modifications
+    attributes:
+      label: Source code modifications
+      description: If yes, please describe your changes or attach the modified files, a patch, or a link to the modified source code.
+        
   - type: textarea
     id: environment-additional
     attributes:
       label: Additional information on the environment
-      description: If you have additional information on the environment or installation that did not fit the forms above, please enter it here.
+      description: Provide information missing from the Report, such as installation commands, source repository URLs, local modifications, or additional dependencies.
+      render: text
+
   - type: markdown
     attributes:
-      value: "### Problem description"
+      value: |
+        &nbsp;
+
+        ## 2. Problem
+
   - type: textarea
     id: problem-description
     attributes:
       label: Problem description
-      description: Please provide a general description of the issue here.
+      description: Describe the issue.
+      render: text
     validations:
       required: true
-  - type: markdown
-    attributes:
-      value: "### Reproducing the issue"
-  - type: textarea
-    id: reproduce-steps
-    attributes:
-      label: Steps to reproduce the issue
-      description: If there are specific steps necessary to reproduce the issue, please describe them here.
-  - type: textarea
-    id: reproduce-code
-    attributes:
-      label: Code to reproduce the issue
-      description: Please provide the code that produces the error in the form of a minimal reproducible example. Alternatively, you can also attach the code as a file in the field below.
-      render: python
-  - type: textarea
-    id: reproduce-data
-    attributes:
-      label: Additional data to reproduce the issue
-      description: Please provide additional data that is necessary to reproduce the error, e.g. data files, additional code or Python dependencies.
-  - type: markdown
-    attributes:
-      value: "### Expected behavior"
+
   - type: textarea
     id: expected
     attributes:
       label: Expected behavior
-      description: Tell us what should happen or what you want to achieve.
-  - type: markdown
-    attributes:
-      value: "### Actual behavior"
-  - type: textarea
-    id: actual-text
-    attributes:
-      label: Actual behavior
-      description: Please tell us what happens instead of the expected behavior.
+      description: Describe what you expected to happen.
+      render: text
+
   - type: textarea
     id: actual-output
     attributes:
-      label: Output of your script
-      description: If applicable, please provide the output of your script that shows the actual behavior.
-      render: shell
+      label: Actual behavior and output
+      description: Describe what actually happened. Include relevant output, error messages, tracebacks, or screenshots.
+
+  - type: markdown
+    attributes:
+      value: |
+        &nbsp;
+
+        ## 3. Reproduction
+
+  - type: textarea
+    id: reproduce-steps
+    attributes:
+      label: Steps to reproduce the issue
+      description: Describe the steps necessary to reproduce the issue.
+      render: text
+
+  - type: textarea
+    id: reproduce-code
+    attributes:
+      label: Code to reproduce the issue
+      description: Provide a minimal reproducible example or attach your code in the field below.
+      render: python
+
+  - type: textarea
+    id: reproduce-data
+    attributes:
+      label: Additional data to reproduce the issue
+      description: Attach any code, data files, or other resources required to reproduce the issue.
