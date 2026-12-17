@@ -61,7 +61,7 @@ body:
     id: source-modifications
     attributes:
       label: Source code modifications
-      description: If yes, please describe your changes or attach the modified files, a patch, or a link to the modified source code.
+      description: If yes, please describe what you changed and how.
         
   - type: textarea
     id: environment-additional
