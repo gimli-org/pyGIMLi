@@ -71,12 +71,6 @@ body:
     attributes:
       label: Installation steps
       description: Provide the installation steps if available, including the exact commands and package sources (e.g., PyPI, Conda channels, Git repositories, or local wheel files).
-      placeholder: |
-        conda create -n pg python=3.12
-        conda activate pg
-        pip install pygimli
-    validations:
-      required: false
       
   - type: textarea
     id: environment-additional
