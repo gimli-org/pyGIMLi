@@ -1,5 +1,5 @@
-name: Code or Runtime Issue
-description: Report a problem when pyGIMLi can be imported successfully but does not behave as expected.
+name: Bug Report
+description: Please use this form to report an issue when pyGIMLi can be imported successfully but does not behave as expected.
 labels: ["bug"]
 
 body:
@@ -60,7 +60,7 @@ body:
   - type: textarea
     id: source-modifications
     attributes:
-      label: Source code modifications
+      label: Details of modifications
       description: If yes, please describe what you changed and how.
         
   - type: textarea
