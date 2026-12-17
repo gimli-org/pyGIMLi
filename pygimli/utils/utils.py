@@ -1019,7 +1019,11 @@ class Report(ScoobyReport):
                 )
             if "archive_info" in info:
                 return installer, "archive"
-            return installer, "index or not recorded"
+
+            if installer in ("pip", "uv", "uv-pixi"):
+                return installer, "PyPI"
+
+            return installer, "unknown"
         except Exception:  # a report must never crash
             return installer, "unknown"
 
