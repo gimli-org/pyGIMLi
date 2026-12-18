@@ -1,0 +1,86 @@
+name: pyGIMLi wheels
+
+# Builds the pip wheels for the latest two python versions. Called by main.yml
+# for version tags or if the commit message contains "#whls". The wheels are
+# stored as artifacts of the workflow run, they are not uploaded to PyPI.
+
+on:
+  workflow_call:
+
+jobs:
+  wheels:
+    name: ${{ matrix.os }} (py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-latest]
+        python: ["3.14", "3.15"]
+        include:
+          - os: ubuntu-latest
+            container: quay.io/pypa/manylinux_2_28_x86_64
+            shell: bash
+          - os: macos-15
+            shell: bash -el {0} # activates the conda environment
+          - os: windows-latest
+            shell: msys2 {0}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - name: Getting pyGIMLi sources
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags are needed to determine the version
+          path: source
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: dnf -y --enablerepo=powertools install clang openblas-devel suitesparse-devel wget
+
+      - name: Install realpath (macOS)
+        if: runner.os == 'macOS'
+        run: brew install coreutils
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: wheels
+          create-args: >-
+            -c conda-forge python=${{ matrix.python }} libpython
+            libboost-python-devel openblas suitesparse cmake make
+
+      - name: Install python (Windows)
+        if: runner.os == 'Windows'
+        id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          update-environment: false # would hide the build venv from cmake
+      - name: Install dependencies (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: git make patch wget
+          pacboy: clang:p cmake:p gcc:p openblas:p suitesparse:p
+
+      - name: Build and test wheels
+        env:
+          GITHUB_ACTIONS: "" # use the settings for local builds
+          PYVERSION: ${{ matrix.python }}
+          PYTHON_WINDOWS: ${{ steps.python.outputs.python-path }}
+          MACOSX_DEPLOYMENT_TARGET: "14.0"
+        run: |
+          git config --global --add safe.directory '*'
+          [ -z "$PYTHON_WINDOWS" ] || export BASEPYTHON=$(cygpath -u "$PYTHON_WINDOWS")
+          bash ./source/.workflow.sh clean build build_post
+
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ runner.os }}-py${{ matrix.python }}
+          path: dist-py*/*.whl
+          if-no-files-found: error

@@ -176,8 +176,14 @@ function build(){
             elif [ "$OS" == "MacOS" ] || [ "$(uname -s)" == "Darwin" ]; then
 
                 ### MacOS configuration
-                echo "MacOS build with custom openblas and umfpack/cholmod paths. Expecting \$CMAKE_PREFIX to be set."
-                CMAKE_PREFIX=/Users/fwagner/miniforge3
+                # openblas, suitesparse and boost-python are taken from a conda environment
+                CMAKE_PREFIX=${CMAKE_PREFIX:-$CONDA_PREFIX}
+                if [ ! -f "$CMAKE_PREFIX/lib/libopenblas.dylib" ]; then
+                    red "No openblas found in CMAKE_PREFIX='$CMAKE_PREFIX'."
+                    red "Activate a conda environment with openblas, suitesparse and libboost-python-devel or set CMAKE_PREFIX."
+                    exit 1
+                fi
+                echo "MacOS build with openblas and umfpack/cholmod from $CMAKE_PREFIX"
                 cmake \
                     -DNOREADPROC=1 \
                     -DBLAS_openblas_LIBRARY=$CMAKE_PREFIX/lib/libopenblas.dylib \
@@ -198,6 +204,37 @@ function build(){
 
             build_whls
     popd
+}
+
+
+function fix_delocated_whl(){
+    # conda-forge's liblapack/libblas are only links to libopenblas. If a library
+    # uses more than one of these names, delocate just relocates one of them. The
+    # others would be searched outside of the wheel and either not be found or
+    # load a second copy of openblas and openmp, which crashes at import.
+    local whl=$1
+    local tmp=$(mktemp -d)
+    local lib dep openblas
+
+    python -m wheel unpack --dest $tmp $whl
+    openblas=$(basename $(find $tmp -name 'libopenblas*.dylib' | head -n 1))
+
+    for lib in $(find $tmp -name '*.dylib' -o -name '*.so'); do
+        for dep in $(otool -L $lib | awk '/@rpath\/lib(blas|cblas|lapack|lapacke)\./{print $1}'); do
+            echo "$(basename $lib): relocating $dep to $openblas"
+            install_name_tool -change $dep @loader_path/../.dylibs/$openblas $lib
+            codesign --force --sign - $lib
+        done
+
+        if otool -L $lib | grep '@rpath'; then
+            red "$(basename $lib) in $whl depends on libraries outside of the wheel."
+            exit 1
+        fi
+    done
+
+    rm $whl
+    python -m wheel pack --dest-dir $(dirname $whl) $tmp/*
+    rm -rf $tmp
 }
 
 
@@ -257,6 +294,7 @@ function build_whls(){
                     if [ "$OS" == "MacOS" ] || [ "$(uname -s)" == "Darwin" ]; then
                         blue "Repairing pgcore whl for $OS ($WHLFILE)"
                         delocate-wheel -v $WHLFILE
+                        fix_delocated_whl $WHLFILE
                         green "Copying pgcore whl ($WHLFILE) to build dist $BUILD_DIR/dist/"
                         cp $WHLFILE $BUILD_DIR/dist/
 
@@ -544,6 +582,8 @@ function help(){
     echo "    PYVERSION    python version (e.g. 3.11, 3.14t) if no BASEPYTHON is given"
     echo "    SOURCE_DIR   source directory (default: top-level directory of the project)"
     echo "    SKIP_GALLERY Skip building the gallery in the documentation"
+    echo "    GIMLI_NUM_THREADS number of parallel build jobs (default: number of cores - 4, at least 2)"
+    echo "    CMAKE_PREFIX (macOS) path with openblas and suitesparse (default: active conda environment)"
     echo ""
     echo "Examples:"
     echo "    bash ${BASH_SOURCE[0]} clean build test doc"
@@ -672,10 +712,18 @@ fi
 PYVERSION=$($BASEPYTHON -c 'import sys; print(f"{sys.version_info.major}{sys.version_info.minor}")')
 
 if [ "$OS" == "MacOS" ] || [ "$(uname -s)" == "Darwin" ]; then
-    GIMLI_NUM_THREADS=$((`sysctl -n hw.ncpu` - 4))
+    NUM_CPU=`sysctl -n hw.ncpu`
     alias realpath='grealpath'
 else
-    GIMLI_NUM_THREADS=$((`nproc --all` - 4))
+    NUM_CPU=`nproc --all`
+fi
+
+if [ -z "$GIMLI_NUM_THREADS" ]; then
+    # leave some cores for other tasks, but small machines need at least 2 jobs
+    GIMLI_NUM_THREADS=$(($NUM_CPU - 4))
+    if [ $GIMLI_NUM_THREADS -lt 2 ]; then
+        GIMLI_NUM_THREADS=2
+    fi
 fi
 
 OPENBLAS_CORETYPE="ARMV8"

@@ -8,6 +8,8 @@ on:
     branches:
       - dev
       - release
+    tags:
+      - "v*"
   pull_request:
     branches:
       - dev
@@ -113,3 +115,8 @@ jobs:
     steps:
       - name: Uploading built html files
         run: bash ./$SOURCE_DIR/.workflow.sh doc_post
+  wheels:
+    name: Wheels
+    needs: [tests, docs]
+    if: startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '#whls')
+    uses: ./.github/workflows/wheels.yml
