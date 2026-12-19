@@ -241,6 +241,12 @@ def generate(defined_symbols, extraIncludes):
             # the direct __int128 specialisations and resolves all "redefinition
             # of '__is_integral_helper<__int128>'" errors.
             cflags = '-std=gnu++20 -U__GLIBCXX_TYPE_INT_N_0 -U__GLIBCXX_BITSIZE_INT_N_0'
+
+            # pygccxml assumes msvc if it does not find mingw, g++ or gcc in the
+            # compiler path, e.g., for C:/msys64/ucrt64/bin/clang.exe. Giving the
+            # target explicitly ensures that clang is always used as mingw.
+            if compiler_path is not None:
+                compiler_path = '"(" %s --target=x86_64-w64-mingw32 ")"' % compiler_path
         else:
             casterpath = settings.caster_path
             cflags = '-std=c++11'
@@ -686,6 +692,15 @@ def generate(defined_symbols, extraIncludes):
     extractor = doxygen_doc_extractor()
 
     logger.info("Create code creator.")
+    if sys.platform == 'darwin':
+        # pygimli.h already defines value_traits for std::vector<RMatrix> on macOS.
+        # Depending on the SDK, Py++ would generate them again (redefinition).
+        for c in global_ns.classes(
+                lambda d: d.name.replace(' ', '').startswith('vector<GIMLI::Matrix<double>'),
+                allow_empty=True):
+            c.equality_comparable = True
+            c.less_than_comparable = True
+
     mb.build_code_creator(settings.module_name, doc_extractor=extractor)
 
     # It is common requirement in software world-each file should have license

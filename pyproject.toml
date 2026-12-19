@@ -46,6 +46,10 @@ dependencies = [
     "scooby",
     "pgcore",
     "numpy>=2.4.0",
+    "matplotlib",
+    "meshio",
+    "scipy",
+    "tqdm",
 ]
 
 [project.optional-dependencies]
@@ -60,13 +64,10 @@ build = [
     "delocate; sys_platform == 'darwin'",
 ]
 opt = [
-    "matplotlib",
     "ipython",
-    "meshio",
     "pyvista[all]",
-    "scipy<1.18", # 1.18 forces py>3.11 (build-runner)
+    "scipy",
     "tetgen>=0.6.5",
-    "tqdm",
 ]
 test = [
     "pygimli[build,opt]",

@@ -62,14 +62,21 @@ jobs:
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: git make patch wget
           pacboy: clang:p cmake:p gcc:p openblas:p suitesparse:p
 
+      - name: Cache third party downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            thirdParty/src/*.tar.gz
+            thirdParty/src/*.zip
+          key: thirdparty-${{ runner.os }}-${{ hashFiles('source/core/scripts/buildThirdParty.sh') }}
+
       - name: Build and test wheels
         env:
-          GITHUB_ACTIONS: "" # use the settings for local builds
           PYVERSION: ${{ matrix.python }}
           PYTHON_WINDOWS: ${{ steps.python.outputs.python-path }}
           MACOSX_DEPLOYMENT_TARGET: "14.0"

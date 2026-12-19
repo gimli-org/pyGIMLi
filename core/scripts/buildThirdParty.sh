@@ -7,6 +7,9 @@ BOOST_URL=http://sourceforge.net/projects/boost/files/boost/
 
 TRIANGLE_URL=http://www.netlib.org/voronoi/
 
+# Give up soon if a server does not answer (wget retries 20 times by default)
+WGET="wget --tries=3 --dns-timeout=10 --connect-timeout=10 --read-timeout=60"
+
 CASTXML_URL=https://github.com/CastXML/CastXML.git
 #CASTXML_REV=d5934bd08651dbda95a65ccadcc5f39637d7bc59 #current functional
 #CASTXML_REV=9d7a46d639ce921b8ddd36ecaa23c567d003294a #last functional
@@ -71,7 +74,8 @@ checkTOOLSET(){
         echo "No TOOLSET set .. using default gcc"
         echo "OS:" $OS
 
-        if [ "$OS" == "Windows_NT" ]; then
+        # Windows_NT is set by the system, Windows by .workflow.sh
+        if [ "$OS" == "Windows_NT" -o "$OS" == "Windows" ]; then
             SYSTEM=WIN
         else
             SYSTEM=UNIX
@@ -132,7 +136,7 @@ SetGCC_TOOLSET(){
     echo "OSTYPE:" $OSTYPE
     echo "MSTYPE:" $MSYSTEM
 
-    if [ "$OS" == "Windows_NT" -o "$OSTYPE" == "msys" -o "$MSYSTEM" == "MINGW32" ]; then
+    if [ "$OS" == "Windows_NT" -o "$OS" == "Windows" -o "$OSTYPE" == "msys" -o "$MSYSTEM" == "MINGW32" ]; then
         #CMAKE_GENERATOR='MSYS Makefiles'
         CMAKE_GENERATOR='Unix Makefiles'
         #CMAKE_GENERATOR='MinGW Makefiles'
@@ -261,12 +265,14 @@ function getWITH_WGET(){
     if [ ! -d $_SRC_ ]; then
         echo "Copying sources into $_SRC_"
         pushd $SRC_DIR
-            if [[ `wget -S --spider $_URL_/$_PAC_  2>&1 | grep 'HTTP/1.1 200 OK'` ]]; then
+            if [ -f $_PAC_ ]; then
+                echo "Using already downloaded $_PAC_"
+            elif [[ `$WGET -S --spider $_URL_/$_PAC_  2>&1 | grep 'HTTP/1.1 200 OK'` ]]; then
                 echo $_URL_/$_PAC_ " found. Downloading."
-                wget -nc -nd $_URL_/$_PAC_
+                $WGET -nc -nd $_URL_/$_PAC_ || rm -f $_PAC_ # no partial files
             else
                 echo $_URL_/$_PAC_ " not found. Downloading index.html and copying to " $_PAC_
-                wget -nc -nd $_URL_
+                $WGET -nc -nd $_URL_ || rm -f $_PAC_
 
                 echo "cp download" $_PAC_
                 cp download download.tar.gz

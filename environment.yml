@@ -4,7 +4,7 @@ channels:
   - defaults
   - gimli
 dependencies:
-  - pgcore >= 1.6.0
+  - pgcore >= 1.6.2
   - matplotlib
   - jupyter
   - sphinx >= 3.1
