@@ -72,6 +72,18 @@ A Python/PyQt5 GUI application for seismic refraction data display, picking, for
 
 An open-source Python toolkit and web service for 1D Vertical Electrical Sounding (VES) forward modeling and Occam inversion. Built on FastAPI and pyGIMLi's `VESRhoModelling`, it provides a browser interface, public REST API, and remote Model Context Protocol (MCP) server supporting Schlumberger and Wenner arrays with Morozov discrepancy auto-regularization and sensitivity envelopes.
 
+## geoelec <a href="https://gitlab.com/pbo_gitlab/teaching/electrical/geoelec" title="GitLab Repository"><i class="fa-brands fa-gitlab"></i></a>
+
+A pair of open-source PyQt5 GUIs for teaching DC resistivity methods to students in geotechnical engineering (Bachelor and Master levels), with features unlocked step by step by course level. geoelec-ert handles 2D electrical resistivity tomography: it loads data, filters it interactively, runs inversions with pyGIMLi's `ERTManager`, and shows coverage, sensitivity and depth-of-investigation (DOI) maps. geoelec-ves handles 1D vertical electrical sounding (Schlumberger and Wenner): it joins segments with different MN spacings, compares layered models through pyGIMLi's `VESModelling`, and runs Marquardt inversion. Hovering a point shows the current lines and the measurement's sensitivity.
+
+> Bottelin, P. (2026). geoelec: teaching GUIs for DC resistivity (2D ERT and 1D VES), based on pyGIMLi. Zenodo. [DOI: 10.5281/zenodo.25384346](https://doi.org/10.5281/zenodo.25384346)
+
+## SeisManta <a href="https://gitlab.com/pbo_gitlab/teaching/seismology/seismanta" title="GitLab Repository"><i class="fa-brands fa-gitlab"></i></a>
+
+An open-source PyQt5 GUI for teaching seismic refraction, derived from PyRefra (listed above). It reads SEG2 and SEG-Y data, filters and picks first arrivals (manual, STA/LTA, correlation) and interprets them with intercept times, plus-minus (two or three layers), GRM and time terms, with features unlocked by course level. Travel-time tomography runs through pyGIMLi's `TravelTimeManager`, with ray-coverage and misfit displays.
+
+> Bottelin, P. (2026). SeisManta: refraction seismic data treatment, interpretation and tomography for teaching. Zenodo. [DOI: 10.5281/zenodo.25380914](https://doi.org/10.5281/zenodo.25380914)
+
 ---
 
 ```{note}
