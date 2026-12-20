@@ -92,7 +92,7 @@ class MRS():
             # check for mrsi/d/k
             if name[-5:-1].lower() == '.mrs':  # mrsi or mrsd
                 self.loadMRSI(name, **kwargs)
-                self.basename = name.rstrip('.mrsi')
+                self.basename = name[:-5]
 #            elif name[-5:].lower() == '.mrsd':
 #                self.loadMRSD(name, **kwargs)
             elif name.lower().endswith('npz'):
@@ -115,7 +115,9 @@ class MRS():
 
         The npz file contains the fields: q, t, D, (E), z, K
         """
-        self.basename = filename.rstrip('.npz')
+        self.basename = (
+            filename[:-4] if filename.lower().endswith('.npz') else filename
+        )
         DATA = np.load(filename)
         self.q = DATA['q']
         self.t = DATA['t']
@@ -141,7 +143,9 @@ class MRS():
 
         The npz file contains the fields: q, t, D, (E), z, K
         """
-        self.basename = filename.rstrip('.npz')
+        self.basename = (
+            filename[:-4] if filename.lower().endswith('.npz') else filename
+        )
         DATA = np.load(filename)
         self.q = DATA['pulseMoments']
         self.z = np.absolute(DATA['zVector'])
