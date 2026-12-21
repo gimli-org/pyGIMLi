@@ -1,7 +1,12 @@
 #!/usr/bin/env python
 """Collection of several utility functions."""
+import os
 import sys
+import json
+from importlib.metadata import distribution, PackageNotFoundError
 from math import floor, sqrt
+from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import numpy as np
 import pygimli as pg
@@ -924,11 +929,111 @@ class Report(ScoobyReport):
         core = ['pygimli', 'pgcore', 'numpy', 'matplotlib']
         # Optional packages.
         optional = ['scipy', 'tqdm', 'IPython', 'meshio', 'tetgen', 'pyvista']
+
+        extra = [("Environment manager", self._get_environment_manager())]
+        for package in ("pygimli", "pgcore"):
+            installer, origin = self._get_installation_info(package)
+            extra.extend([
+                (f"{package} installer", installer),
+                (f"{package} origin", origin),
+            ])
+
+        extra.append(("pygimli runtime version", pg.__version__))
         inp = {
             'additional': additional,
             'core': core,
             'optional': optional,
+            'extra_meta': extra,
             **kwargs  # User input overwrites defaults.
         }
 
         super().__init__(**inp)
+
+    def __repr__(self):
+        """Align report fields dynamically."""
+        rows = [
+            line.partition(" : ")
+            for line in super().__repr__().splitlines(keepends=True)
+        ]
+        width = max([18] + [len(key.strip()) for key, sep, _ in rows if sep])
+
+        return "".join(
+            f"{key.strip():>{width}}{sep}{value}" if sep else key
+            for key, sep, value in rows
+        )
+
+    __str__ = __repr__
+
+    @staticmethod
+    def _get_installation_info(package):
+        """Return (installer, origin) of an installed package."""
+        try:
+            d = distribution(package)
+        except PackageNotFoundError:
+            return "unknown", "no distribution metadata"
+
+        installer = "unknown"
+        try:
+            installer = (
+                (d.read_text("INSTALLER") or "").strip().lower() or "unknown"
+            )
+
+            # Fallback for legacy Conda packages without INSTALLER metadata
+            if not installer or installer == "unknown":
+                conda_meta = Path(sys.prefix) / "conda-meta"
+                module = sys.modules.get(package)
+                module_file = getattr(module, "__file__", None)
+
+                if module_file:
+                    module_path = Path(module_file).relative_to(sys.prefix)
+                    for record in conda_meta.glob(f"{package}-*.json"):
+                        data = json.loads(record.read_text(encoding="utf-8"))
+                        if (
+                            data.get("name") == package
+                            and data.get("version") == d.version
+                            and module_path in [
+                                Path(f) for f in data.get("files", [])
+                            ]
+                        ):
+                            installer = "conda"
+                            break
+
+            if installer == "conda":
+                # direct_url.json of conda packages describes the build only
+                return installer, "conda package"
+
+            info = json.loads(d.read_text("direct_url.json") or "{}")
+            if "vcs_info" in info:
+                vcs = info["vcs_info"]
+                p = urlsplit(info.get("url", ""))
+                # drop credentials, query and fragment
+                url = urlunsplit((
+                    p.scheme, p.netloc.rsplit("@", 1)[-1], p.path, "", ""
+                ))
+                return installer, (f"{vcs.get('vcs', 'vcs')} {url} "
+                                   f"@ {vcs.get('commit_id', 'unknown')}")
+            if "dir_info" in info:
+                editable = info["dir_info"].get("editable", False)
+                return installer, (
+                    "local directory (editable)" if editable else "local directory"
+                )
+            if "archive_info" in info:
+                return installer, "archive"
+
+            if installer in ("pip", "uv", "uv-pixi"):
+                return installer, "PyPI"
+
+            return installer, "unknown"
+        except Exception:  # a report must never crash
+            return installer, "unknown"
+
+    @staticmethod
+    def _get_environment_manager():
+        """Detect the active environment management context."""
+        if os.getenv("PIXI_ENVIRONMENT_NAME") and os.getenv("CONDA_PREFIX"):
+            return "pixi"
+        if (Path(sys.prefix) / "conda-meta").is_dir():
+            return "conda-compatible"
+        if sys.prefix != sys.base_prefix:
+            return "virtual environment"
+        return "unknown"
