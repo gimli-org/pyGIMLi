@@ -227,6 +227,69 @@ class TestMisc(unittest.TestCase):
     def test_DataTypes(self):
         pg.core.showSizes()
 
+    def test_MRSBasename(self):
+        """Preserve trailing stem characters when stripping MRS suffixes."""
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from pygimli.physics.sNMR import MRS
+
+        with patch.object(MRS, 'loadMRSI'):
+            self.assertEqual(MRS('site_mars.mrsi').basename, 'site_mars')
+            self.assertEqual(MRS('iris.mrsi').basename, 'iris')
+            self.assertEqual(MRS('site.MRSD').basename, 'site')
+
+        with TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            for stem, suffix in [
+                ('scan', '.npz'),
+                ('map', '.npz'),
+                ('SCAN', '.NPZ'),
+            ]:
+                data_path = tmp / f'{stem}{suffix}'
+                with data_path.open('wb') as fh:
+                    np.savez(
+                        fh,
+                        q=np.array([0.1, 0.2]),
+                        t=np.array([0.01, 0.02]),
+                        z=np.array([0.0, 1.0]),
+                        K=np.ones((2, 2)),
+                        D=np.ones((2, 2)),
+                        E=np.full((2, 2), 1e-8),
+                    )
+                mrs = MRS(str(data_path))
+                self.assertEqual(mrs.basename, str(tmp / stem))
+
+                kernel_path = tmp / f'k_{stem}{suffix}'
+                with kernel_path.open('wb') as fh:
+                    np.savez(
+                        fh,
+                        pulseMoments=np.array([0.1, 0.2]),
+                        zVector=np.array([0.0, 1.0]),
+                        kernel=np.ones((2, 2)),
+                    )
+                mrs.loadKernelNPZ(str(kernel_path))
+                self.assertEqual(mrs.basename, str(tmp / f'k_{stem}'))
+
+            bare_path = tmp / 'spin'
+            with bare_path.open('wb') as fh:
+                np.savez(
+                    fh,
+                    q=np.array([0.1, 0.2]),
+                    t=np.array([0.01, 0.02]),
+                    z=np.array([0.0, 1.0]),
+                    K=np.ones((2, 2)),
+                    D=np.ones((2, 2)),
+                    E=np.full((2, 2), 1e-8),
+                    pulseMoments=np.array([0.1, 0.2]),
+                    zVector=np.array([0.0, 1.0]),
+                    kernel=np.ones((2, 2)),
+                )
+            mrs.loadDataNPZ(str(bare_path))
+            self.assertEqual(mrs.basename, str(bare_path))
+            mrs.loadKernelNPZ(str(bare_path))
+            self.assertEqual(mrs.basename, str(bare_path))
+
 
 if __name__ == '__main__':
     pg.core.setDeepDebug(0)

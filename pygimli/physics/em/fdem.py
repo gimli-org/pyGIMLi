@@ -634,7 +634,7 @@ if __name__ == "__main__":
 
     numlay = options.nlay
     xvector = options.xpos
-    name = datafile.lower().rstrip('.xyz')
+    name = datafile.lower().removesuffix('.xyz')
     fdem = FDEM(datafile)
     print(fdem)
     fdem.deactivate(56320.)  # do not use highest frequency
