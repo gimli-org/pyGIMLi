@@ -233,11 +233,11 @@ def reciprocalProcessing(data, rel=True, maxrec=0.2, maxerr=0.2):
     out.markInvalid(out['rec'] > maxrec)
     ab = fitReciprocalErrorModel(out, rel=rel)
     if rel:
-        out["err"] = ab[0] + ab[1] / R
+        out["err"] = ab[0] + ab[1] / np.abs(R)
     else:
-        out["err"] = ab[0] + ab[1] * R
+        out["err"] = ab[0] + ab[1] * np.abs(R)
 
-    out['r'][iF] = meanR
+    out['r'][iF] = (R[iF]+R[iB]) / 2  # keep the sign
     out.markInvalid(iB)
     out.markInvalid(out['err'] > maxerr)
     out.removeInvalid()
