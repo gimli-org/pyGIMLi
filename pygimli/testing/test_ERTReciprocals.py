@@ -46,6 +46,33 @@ class TestERTReciprocals(unittest.TestCase):
             self.assertGreater(min(mix['r'] * mix['k']), 0)
             self.assertGreater(min(mix['err']), 0)
 
+    def test_errorIsRelative(self):
+        """The estimated error is relative for both kinds of error models."""
+        n = ert.createData(elecs=21, schemeName='dd').size()
+        for sign in [np.ones(n), -np.ones(n)]:
+            data = self._createData(sign)
+            for rel in [True, False]:
+                out = ert.reciprocalProcessing(data, rel=rel,
+                                               maxrec=10, maxerr=10)
+                true = 0.02 + 2e-4 / np.abs(out['r'])
+                ratio = np.array(out['err']) / true
+                self.assertGreater(min(ratio), 0.5)
+                self.assertLess(max(ratio), 2)
+
+    def test_oppositeSigns(self):
+        """Pairs of opposite sign have a reciprocity above 2: remove them."""
+        n = ert.createData(elecs=21, schemeName='dd').size()
+        data = self._createData(np.ones(n))
+        first = [int(data[tok][0]) for tok in 'abmn']
+
+        def _quadrupoles():
+            out = ert.reciprocalProcessing(data, maxrec=1.9, maxerr=10)
+            return np.array([out[tok] for tok in 'abmn'], dtype=int).T.tolist()
+
+        self.assertIn(first, _quadrupoles())
+        data['r'][n] *= -1  # the reciprocal of the first reading
+        self.assertNotIn(first, _quadrupoles())
+
 
 if __name__ == '__main__':
     unittest.main()
