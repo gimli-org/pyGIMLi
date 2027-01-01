@@ -300,6 +300,8 @@ def prettyTime(t):
     >>> from pygimli.utils import prettyTime
     >>> print(prettyTime(1))
     1 s
+    >>> print(prettyTime(42.0))
+    42 s
     >>> print(prettyTime(3600*24))
     1 day
     >>> print(prettyTime(2*3600*24))
@@ -358,7 +360,7 @@ def prettyTime(t):
                 else:
                     return f'{minutes} minute'
         else:
-            return '{seconds} s'
+            return f'{seconds} s'
     else:
         if abs(t) >= 1e-3 and abs(t) <= 0.1:
             return prettyFloat(t*1e3) + " ms"
