@@ -2782,10 +2782,10 @@ class RungeKutta(object):
             k1 = self.solver.explicitRHS(self.u, self.time)
             k1 = self.u + self.dt * k1
 
-            k2 = self.solver.explicitRHS(k1, self.time)
+            k2 = self.solver.explicitRHS(k1, self.time + self.dt)
             k2 = (3*self.u + k1 + self.dt*k2)/4
 
-            k3 = self.solver.explicitRHS(k2, self.time)
+            k3 = self.solver.explicitRHS(k2, self.time + self.dt/2)
 
             self.u = (self.u + 2*k2 + 2*self.dt*k3)/3
 
