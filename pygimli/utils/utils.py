@@ -454,6 +454,12 @@ def grange(start, end, dx=0, n=0, log=False):
     4 [0.0, 3.0, 6.0, 9.0]
     >>> print(v2)
     3 [0.0, 5.0, 10.0]
+    >>> print(len(grange(start=0, end=1, n=100)))
+    100
+    >>> print(grange(start=0, end=1, n=50)[-1])
+    1.0
+    >>> print(grange(start=0, end=10, dx=6))
+    2 [0.0, 6.0]
     """
     s = float(start)
     e = float(end)
@@ -473,7 +479,7 @@ def grange(start, end, dx=0, n=0, log=False):
 
     elif n > 0:
         if not log:
-            return grange(start, end, dx=(e - s) / (n - 1))
+            return pg.Vector(np.linspace(s, e, n))
         else:
             return pg.core.increasingRange(start, end, n)[1:]
     else:
